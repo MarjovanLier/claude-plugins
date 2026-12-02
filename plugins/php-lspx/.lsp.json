@@ -4,8 +4,7 @@
     "args": [
       "--lsp", "phpantom_lsp --stdio",
       "--lsp", "phpforge lsp",
-      "--lsp", "intelephense --stdio",
-      "--lsp", "phpactor language-server"
+      "--lsp", "intelephense --stdio"
     ],
     "extensionToLanguage": {
       ".php": "php",
