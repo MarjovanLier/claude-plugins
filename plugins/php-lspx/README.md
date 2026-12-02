@@ -26,9 +26,9 @@ Set `LSPFAN_LOG=/path/to/file` to trace dispatch decisions.
 - Go to definition, find references, go to implementation, document symbols
 - Import management (phpantom-lsp)
 - PHP Hammer and EA Extended inspections with a fix-all code action (phpforge)
-- Diagnostics merged from intelephense, phpantom-lsp, phpforge, phpstan, mago and mago-lint
+- Diagnostics merged from intelephense, phpantom-lsp and phpforge
 
-phpactor was removed in version 3.0.0, and its refactoring and code generation actions went with it.
+phpactor was removed in version 3.0.0, and its refactoring and code generation actions went with it. Its diagnostics went too: phpactor ran the phpstan, psalm, mago, mago-lint and php-cs-fixer providers inside its own process, so this plugin no longer reports them.
 
 ## Supported File Extensions
 
