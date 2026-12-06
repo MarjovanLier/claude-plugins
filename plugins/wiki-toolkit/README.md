@@ -29,7 +29,7 @@ The hooks capture; the checkpoint consumes. Snapshots are project-scoped (`pendi
 - `Stop` keeps the turn open once per snapshot version when this session's own snapshot is still pending, instructing the checkpoint to run now; a refreshed snapshot re-arms it, and it never fires while already continuing from a stop hook.
 - `SessionStart` (matcher `startup|resume`) flags this project's unconsumed snapshots older than an hour; blocked, legacy-unscoped, and foreign-project snapshots are reported informationally, never auto-swept.
 
-The checkpoint records a consumed byte watermark per session (`consumed/<scope>/<session-id>`, kept 180 days) and disposes of each snapshot: consumed (deleted), retained pending (transient failure, auto-retried), or moved to `blocked/` (needs user intervention, never auto-run). Snapshots self-clean after 30 days. Consolidation stays gated at episode boundaries (compaction, session end); nothing fires per turn.
+The checkpoint records a consumed byte watermark per session (`consumed/<scope>/<session-id>`, kept 180 days) and disposes of each snapshot: consumed (deleted), retained pending (transient failure, auto-retried), or moved to `blocked/` (needs user intervention, never auto-run). Snapshots self-clean after 30 days, and `consumed-archive-<date>/` folders after 7 days. Consolidation stays gated at episode boundaries (compaction, session end); nothing fires per turn.
 
 ## Notes
 

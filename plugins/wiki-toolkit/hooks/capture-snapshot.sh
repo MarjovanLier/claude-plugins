@@ -11,10 +11,11 @@ cwd=$(json_field cwd)
 
 # Bounded retention runs on every invocation, not only successful captures
 # (WC-50, WC-58): transcripts and finding queues 30 days, stale temp files
-# 1 day, watermarks 180 days.
+# 1 day, watermarks 180 days, consumed archives 7 days (WC-49).
 find "$BASE/pending" "$BASE/blocked" "$BASE/findings" -name '*.jsonl' -mtime +30 -delete 2>/dev/null
 find "$BASE/pending" -name '.*.tmp' -mtime +1 -delete 2>/dev/null
 find "$BASE/consumed" "$BASE/nudged" -type f -mtime +180 -delete 2>/dev/null
+find "$BASE" -mindepth 1 -maxdepth 1 -type d -name 'consumed-archive-*' -mtime +7 -exec rm -rf {} + 2>/dev/null
 
 [ -n "$tp" ] && [ -f "$tp" ] || exit 0
 
