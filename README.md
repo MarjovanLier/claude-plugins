@@ -10,7 +10,7 @@ A collection of plugins for Claude Code CLI.
 | [wiki-toolkit](./plugins/wiki-toolkit) | Skills for maintaining a Karpathy-style LLM wiki: ingest, lookup, checkpoint, lint |
 | [wiki-findings](./plugins/wiki-findings) | Opt-in companion to wiki-toolkit: queues durable findings each turn and starts the checkpoint when the session goes idle |
 | [funzies](./plugins/funzies) | Fun thinking-style skills and an agent: first-principles, YAGNI, sequential thinking, and What Would Elon Do analysis |
-| [php-lspx](./plugins/php-lspx) | PHP language server: intelephense, phpantom-lsp and phpforge fanned out via the bundled lspfan multiplexer |
+| [php-lspx](./plugins/php-lspx) | PHP language server: intelephense, phpactor, phpantom-lsp and phpforge fanned out via the bundled lspfan multiplexer |
 | [php-code-simplifier](./plugins/php-code-simplifier) | Agent that simplifies and refines PHP code for clarity and maintainability |
 
 ## Installation

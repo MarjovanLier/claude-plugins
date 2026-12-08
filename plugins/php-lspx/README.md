@@ -1,6 +1,6 @@
 # php-lspx
 
-Claude Code plugin providing PHP language support by fanning one LSP connection out to three language servers: [intelephense](https://intelephense.com/) for completion and typed hover, phpantom-lsp for navigation, semantic tokens and external analysers, and phpforge for ported PHP Hammer and EA Extended inspections.
+Claude Code plugin providing PHP language support by fanning one LSP connection out to four language servers: [intelephense](https://intelephense.com/) for completion and typed hover, [phpactor](https://phpactor.readthedocs.io/) for refactoring and code actions, phpantom-lsp for navigation, semantic tokens and external analysers, and phpforge for ported PHP Hammer and EA Extended inspections.
 
 ## Description
 
@@ -24,11 +24,13 @@ Set `LSPFAN_LOG=/path/to/file` to trace dispatch decisions.
 - Code completion merged across servers (intelephense, phpantom-lsp)
 - Typed hover, showing each server's view of the symbol
 - Go to definition, find references, go to implementation, document symbols
-- Import management (phpantom-lsp)
+- Refactoring: extract method, rename, move class (phpactor)
+- Code generation: implement interface, override methods (phpactor)
+- Import management (phpactor, phpantom-lsp)
 - PHP Hammer and EA Extended inspections with a fix-all code action (phpforge)
-- Diagnostics merged from intelephense, phpantom-lsp and phpforge
+- Diagnostics merged from intelephense, phpantom-lsp, phpforge and phpactor; phpactor also runs the phpstan, psalm, mago, mago-lint and php-cs-fixer providers inside its own process
 
-phpactor was removed in version 3.0.0, and its refactoring and code generation actions went with it. Its diagnostics went too: phpactor ran the phpstan, psalm, mago, mago-lint and php-cs-fixer providers inside its own process, so this plugin no longer reports them.
+phpactor was removed in version 3.0.0 to cut the load of one more long-running PHP process per session, and added back in version 3.1.0.
 
 ## Supported File Extensions
 
@@ -43,7 +45,7 @@ phpactor was removed in version 3.0.0, and its refactoring and code generation a
 
 ## Requirements
 
-`lspfan` needs only Python 3, which macOS and most Linux distributions already provide. Install it and the three servers onto your `PATH`:
+`lspfan` needs only Python 3, which macOS and most Linux distributions already provide. Install it and the four servers onto your `PATH`:
 
 ```bash
 # the multiplexer, shipped with this plugin
@@ -51,6 +53,15 @@ install -m 755 bin/lspfan ~/.local/bin/lspfan
 
 # intelephense
 npm install -g intelephense
+
+# phpactor: standalone phar
+curl -Lo phpactor.phar https://github.com/phpactor/phpactor/releases/latest/download/phpactor.phar
+chmod +x phpactor.phar
+mv phpactor.phar ~/.local/bin/phpactor
+
+# phpactor alternatives
+composer global require phpactor/phpactor   # via Composer
+brew install phpactor                       # via Homebrew
 
 # phpantom-lsp
 brew install phpantom-lsp
@@ -68,7 +79,8 @@ cargo install --path /path/to/phpforge
     "args": [
       "--lsp", "phpantom_lsp --stdio",
       "--lsp", "phpforge lsp",
-      "--lsp", "intelephense --stdio"
+      "--lsp", "intelephense --stdio",
+      "--lsp", "phpactor language-server"
     ],
     "extensionToLanguage": {
       ".php": "php",
@@ -86,6 +98,8 @@ cargo install --path /path/to/phpforge
 ```
 
 Server order no longer matters, unlike under lspx where the last-listed server's reply could replace the others on completion and hover.
+
+> Note: phpactor's phpcs provider defaults `php_code_sniffer.bin` to `%project_root%/vendor/bin/phpcs`. In a project without that binary it returns output phpactor cannot parse and exits 255, costing you every phpactor code action for that request. lspfan treats it as an abstention and keeps serving the other servers; lspx died on it, taking the whole chain down. Fix it by pointing `php_code_sniffer.bin` at a phpcs that exists, or disable the provider with `"php_code_sniffer.enabled": false`. Note that phpcs ships no PER ruleset, so on a PER-CS codebase php-cs-fixer with `@PER-CS3x0` is the better style checker. Either way the setting belongs in `~/.config/phpactor/phpactor.json`: phpactor reads only that global file, and a project-level `.phpactor.json` is ignored.
 
 > Note: results appear once per answering server, so a class shows up in `documentSymbol` as many times as there are servers that implement it. That is inherent to fanning out.
 

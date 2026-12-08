@@ -1,7 +1,7 @@
 {
   "name": "php-lspx",
-  "version": "3.0.0",
-  "description": "PHP language server: intelephense, phpantom-lsp, and phpforge fanned out via the bundled lspfan multiplexer for completion, diagnostics, and code actions.",
+  "version": "3.1.0",
+  "description": "PHP language server: intelephense, phpactor, phpantom-lsp, and phpforge fanned out via the bundled lspfan multiplexer for completion, diagnostics, and refactoring.",
   "author": {
     "name": "Marjo van Lier",
     "email": "marjo.vanlier@gmail.com"
