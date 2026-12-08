@@ -211,6 +211,11 @@ class Proxy:
             return
 
         method, cid = msg["method"], msg["id"]
+        if method == "initialize":
+            # lspfan answers workspace/configuration itself, so tell the backends they
+            # may ask; intelephense asks only then, and the xhprof stub rides on it.
+            caps = msg["params"].setdefault("capabilities", {})
+            caps.setdefault("workspace", {})["configuration"] = True
         targets = self.live()
         pending = Pending(method, len(targets))
         with self.pending_lock:

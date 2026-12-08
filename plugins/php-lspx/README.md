@@ -10,7 +10,7 @@ It replaces [lspx](https://github.com/thefrontside/lspx), which the plugin used 
 
 ## What lspfan does differently
 
-- **Answers server-to-client requests itself.** A proxy sits in the middle, so it replies to `workspace/configuration` with one object per requested item (empty, except the `intelephense` section, which gets intelephense's default stub list plus `xhprof`, a stub it ships but leaves out) and to `client/registerCapability` with `null`, rather than forwarding them to a client that ignores them.
+- **Answers server-to-client requests itself.** A proxy sits in the middle, so it replies to `workspace/configuration` with one object per requested item (empty, except the `intelephense` section, which gets intelephense's default stub list plus `xhprof`, a stub it ships but leaves out) and to `client/registerCapability` with `null`, rather than forwarding them to a client that ignores them. It also tells every server in `initialize` that the client supports `workspace/configuration`, because intelephense asks for its settings only when told so.
 - **Puts a deadline on every fan-out.** 5 seconds per request, 20 seconds for the handshake, both overridable with `LSPFAN_TIMEOUT` and `LSPFAN_INIT_TIMEOUT`. A slow or silent backend degrades the answer instead of hanging the editor.
 - **Treats a failing backend as an abstention.** An error response, a crash, or a missed handshake drops that server from the fan-out. It never takes the process down.
 - **Merges diagnostics per URI.** `publishDiagnostics` replaces the whole list for a file, so without merging the last server to publish would erase every other server's findings.
