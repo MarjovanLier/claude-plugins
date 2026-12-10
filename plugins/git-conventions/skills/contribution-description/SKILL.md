@@ -194,3 +194,5 @@ Output exactly this document and nothing else inside it (no headings other than 
 
 When the description goes into a merge request or pull request, the title line (without the `#`) is the MR or PR title, and the description field holds the paragraph alone, with no heading.
 
+The ticket ID in the title is the only ticket reference. Never add a `Closes <ticketId>`, `Fixes <ticketId>` or `Refs <ticketId>` line to the description, also not when the repository's squash commits carry one: the user removes such lines, because the title already links the MR to the ticket.
+
