@@ -23,6 +23,24 @@ TIMEOUT = float(os.environ.get("LSPFAN_TIMEOUT", "5.0"))
 INIT_TIMEOUT = float(os.environ.get("LSPFAN_INIT_TIMEOUT", "20.0"))
 LOG = os.environ.get("LSPFAN_LOG")
 
+# intelephense 1.18's default stub list plus xhprof, whose stub it ships but
+# leaves out by default. An empty answer would keep the default list.
+INTELEPHENSE_STUBS = [
+    "apache", "bcmath", "bz2", "calendar", "com_dotnet", "Core", "ctype",
+    "curl", "date", "dba", "dom", "enchant", "exif", "fileinfo", "filter",
+    "fpm", "ftp", "gd", "hash", "iconv", "imap", "intl", "json", "ldap",
+    "libxml", "mbstring", "mcrypt", "mssql", "mysqli", "oci8", "odbc",
+    "openssl", "pcntl", "pcre", "PDO", "pgsql", "Phar", "posix", "pspell",
+    "random", "readline", "Reflection", "regex", "session", "shmop",
+    "SimpleXML", "snmp", "soap", "sockets", "sodium", "SPL", "sqlite3",
+    "standard", "superglobals", "sybase", "sysvmsg", "sysvsem", "sysvshm",
+    "tidy", "tokenizer", "uri", "xml", "xmlreader", "xmlrpc", "xmlwriter",
+    "Zend OPcache", "zip", "zlib", "xhprof",
+]
+
+# Answers to workspace/configuration, by section; other sections get {}.
+SETTINGS = {"intelephense": {"stubs": INTELEPHENSE_STUBS}}
+
 
 def log(msg):
     if LOG:
@@ -193,6 +211,11 @@ class Proxy:
             return
 
         method, cid = msg["method"], msg["id"]
+        if method == "initialize":
+            # lspfan answers workspace/configuration itself, so tell the backends they
+            # may ask; intelephense asks only then, and the xhprof stub rides on it.
+            caps = msg["params"].setdefault("capabilities", {})
+            caps.setdefault("workspace", {})["configuration"] = True
         targets = self.live()
         pending = Pending(method, len(targets))
         with self.pending_lock:
@@ -263,7 +286,7 @@ class Proxy:
         method = msg["method"]
         if method == "workspace/configuration":
             items = (msg.get("params") or {}).get("items") or []
-            result = [{} for _ in items]
+            result = [SETTINGS.get(item.get("section"), {}) for item in items]
         elif method == "workspace/workspaceFolders":
             result = None
         else:
